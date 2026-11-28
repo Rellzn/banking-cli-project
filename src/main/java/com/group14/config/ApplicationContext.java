@@ -1,14 +1,26 @@
 package com.group14.config;
 
+import com.group14.model.mongo.MongoConnection;
+
 public class ApplicationContext implements AutoCloseable {
     private final AppConfig config;
     private final PGConnectionUntil postgres;
+    private final MongoConnection mongo;
 
     public ApplicationContext() {
         this.config = new AppConfig();
         this.postgres = new PGConnectionUntil(config);
 
         new SchemaInitializer(postgres).initialize();
+
+        this.mongo = new MongoConnection(config.get("MONGODB_URI"));
+        try {
+            mongo.verifyConnection();
+        } catch (RuntimeException e) {
+            mongo.close();
+            //postgres.close();
+            throw e;
+        }
     }
 
     public AppConfig config() {
@@ -19,8 +31,13 @@ public class ApplicationContext implements AutoCloseable {
         return postgres;
     }
 
+    public MongoConnection mongo() {
+        return mongo;
+    }
+
     @Override
     public void close() {
+        mongo.close();
         //nothing to close yet, need for later
     }
 }
