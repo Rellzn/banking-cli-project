@@ -1,6 +1,9 @@
 package com.group14.config;
 
+import java.time.Duration;
+
 import com.group14.model.mongo.MongoConnection;
+import com.group14.model.mongo.MongoSchemaInitializer;
 
 public class ApplicationContext implements AutoCloseable {
     private final AppConfig config;
@@ -17,7 +20,8 @@ public class ApplicationContext implements AutoCloseable {
 
         
         try {
-            //mongo.verifyConnection();
+            mongo.verifyConnection();
+            new MongoSchemaInitializer(mongo.getDatabase(), Duration.ofDays(730)).initialize();
         } catch (RuntimeException e) {
             mongo.close();
             //postgres.close();
