@@ -1,4 +1,4 @@
-package com.group14.model.mongo;
+package com.group14.config;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -8,6 +8,8 @@ import java.util.concurrent.TimeUnit;
 
 import org.bson.Document;
 
+import com.group14.model.mongo.logCategory;
+import com.group14.model.mongo.noteCategory;
 import com.mongodb.MongoException;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;

@@ -2,9 +2,6 @@ package com.group14.config;
 
 import java.time.Duration;
 
-import com.group14.model.mongo.MongoConnection;
-import com.group14.model.mongo.MongoSchemaInitializer;
-
 public class ApplicationContext implements AutoCloseable {
     private final AppConfig config;
     private final PostgresConnectionFactory postgres;
