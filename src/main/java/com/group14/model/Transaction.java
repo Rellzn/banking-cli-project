@@ -27,7 +27,7 @@ public final class Transaction {
     
     
         this.accountId = accountId;
-        this.type = type;
+        Objects.requireNonNull(type, "transaction type must not be null");
         Objects.requireNonNull(quantity, "quantity must not be null");
 
         if (quantity.signum() <= 0) { 
@@ -44,13 +44,14 @@ public final class Transaction {
             throw new ValidationException("Transfer must have a related account, and only transfers can have a related account");
         }
 
-        if (relatedAccountId.equals(accountId)) {
+        if (relatedAccountId != null && relatedAccountId.equals(accountId)) {
             //transfer not to self/same account
             throw new ValidationException("Transfer cannot be initiated to the same account");
         }
 
 
         this.transactionId = transactionId;
+        this.type = type;
         this.quantity = quantity;
         this.relatedAccountId = relatedAccountId;
         this.initiatedByEmployeeId = initiatedByEmployeeId;

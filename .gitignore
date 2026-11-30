@@ -9,6 +9,7 @@ src/test/resources/test.properties
 *.pem
 *.key
 secrets/
+TestConsole.java
 
 # ---------- Maven stuff ----------
 target/

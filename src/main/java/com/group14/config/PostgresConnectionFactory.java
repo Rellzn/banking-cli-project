@@ -6,12 +6,12 @@ import java.sql.SQLException;
 import com.group14.exception.DataAccessException;
 
 
-public class PGConnectionUntil {
+public class PostgresConnectionFactory {
     private final String url;
     private final String username;
     private final String password;
 
-    public PGConnectionUntil(AppConfig config) {
+    public PostgresConnectionFactory(AppConfig config) {
         this.url = config.require("POSTGRES_URL");
         this.username = config.require("POSTGRES_USERNAME");
         this.password = config.require("POSTGRES_PASSWORD");

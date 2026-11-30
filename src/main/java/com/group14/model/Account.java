@@ -9,6 +9,7 @@ import com.group14.exception.InsufficientFundsException;
 import com.group14.exception.UnauthorizedException;
 import com.group14.exception.ValidationException;
 import com.group14.model.enums.AccountStatus;
+import com.group14.model.enums.AccountType;
 
 public class Account {
 
@@ -16,14 +17,15 @@ public class Account {
 
     private final Long accountId;
     private BigDecimal balance;
+    private AccountType type;
     private AccountStatus status;
     private final OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
     public Account () {
-        this(null, BigDecimal.ZERO.setScale(SCALE), AccountStatus.ACTIVE, OffsetDateTime.now(), OffsetDateTime.now());
+        this(null, BigDecimal.ZERO.setScale(SCALE), AccountType.CHECKING, AccountStatus.ACTIVE, OffsetDateTime.now(), OffsetDateTime.now());
     }
-    public Account(Long accountId, BigDecimal balance, AccountStatus status,
+    public Account(Long accountId, BigDecimal balance, AccountType type, AccountStatus status,
                     OffsetDateTime createdAt, OffsetDateTime updatedAt) {
         Objects.requireNonNull(balance, "balance must not be null");
         Objects.requireNonNull(status, "status must not be null");
@@ -38,6 +40,7 @@ public class Account {
         }
         this.accountId = accountId;
         this.balance = balance;
+        this.type = type;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -47,6 +50,7 @@ public class Account {
 
     public Long getAccountId() { return accountId; }
     public BigDecimal getBalance() { return balance; }
+    public AccountType getAccountType() {return type; }
     public AccountStatus getStatus() { return status; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }

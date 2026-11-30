@@ -1,4 +1,4 @@
-package com.group14.dao;
+package com.group14.dao.mongo;
 
 import java.time.Instant;
 import java.util.List;

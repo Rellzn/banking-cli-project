@@ -15,9 +15,9 @@ import com.group14.exception.DataAccessException;
 public class SchemaInitializer {
     private static final String SCHEMA_RESOURCE = "/db/postgres/schema.sql";
 
-    private final PGConnectionUntil postgres;
+    private final PostgresConnectionFactory postgres;
 
-    public SchemaInitializer(PGConnectionUntil postgres) {
+    public SchemaInitializer(PostgresConnectionFactory postgres) {
         this.postgres = postgres;
     }
 
