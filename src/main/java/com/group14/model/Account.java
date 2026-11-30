@@ -57,6 +57,7 @@ public class Account {
     public boolean isActive() { return status == AccountStatus.ACTIVE; }
 
     public void deposit(BigDecimal quantity) {
+        validateAmount(quantity);
         requireActive();
         balance = balance.add(quantity);
         updatedAt = OffsetDateTime.now();
