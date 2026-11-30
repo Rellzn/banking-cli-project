@@ -1,4 +1,4 @@
-package com.group14.model.mongo;
+package com.group14.config;
 
 import java.util.concurrent.TimeUnit;
 

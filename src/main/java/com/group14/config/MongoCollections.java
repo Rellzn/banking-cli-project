@@ -1,4 +1,4 @@
-package com.group14.model.mongo;
+package com.group14.config;
 
 public class MongoCollections {
     public static final String ACCOUNT_NOTES = "account_notes";
