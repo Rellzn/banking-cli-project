@@ -16,6 +16,8 @@ public final class TransactionFilter {
     public static final int MAX_LIMIT = 500;
 
     private final Long accountId;
+    private final Long userId;
+    private final Long counterpartyAccountId;
     private final Set<TransactionType> types;
     private final OffsetDateTime from;
     private final OffsetDateTime to;
@@ -29,6 +31,8 @@ public final class TransactionFilter {
 
     private TransactionFilter(Builder b) {
         this.accountId = b.accountId;
+        this.userId = b.userId;
+        this.counterpartyAccountId = b.counterpartyAccountId;
         // b.types is always an EnumSet at runtime, so copyOf is safe even when empty.
         this.types = Collections.unmodifiableSet(EnumSet.copyOf(b.types));
         this.from = b.from;
@@ -42,6 +46,24 @@ public final class TransactionFilter {
         this.newestFirst = b.newestFirst;
     }
 
+    public Builder toBuilder() {
+        Builder b = new Builder();
+        b.accountId = accountId;
+        b.userId = userId;
+        b.counterpartyAccountId = counterpartyAccountId;
+        b.types.addAll(types);
+        b.from = from;
+        b.to = to;
+        b.minAmount = minAmount;
+        b.maxAmount = maxAmount;
+        b.initiatedByEmployeeId = initiatedByEmployeeId;
+        b.employeeInitiated = employeeInitiated;
+        b.limit = limit;
+        b.offset = offset;
+        b.newestFirst = newestFirst;
+        return b;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -51,6 +73,8 @@ public final class TransactionFilter {
     }
 
     public Optional<Long> getAccountId() { return Optional.ofNullable(accountId); }
+    public Optional<Long> getUserId() {return Optional.ofNullable(userId); }
+    public Optional<Long> getCounterpartyAccountId() {return Optional.ofNullable(counterpartyAccountId); }
     public Set<TransactionType> getTypes() { return types; }
     
     /** Inclusive lower bound on created_at. */
@@ -69,6 +93,8 @@ public final class TransactionFilter {
 
     public static final class Builder { 
         private Long accountId;
+        private Long userId;
+        private Long counterpartyAccountId;
         private final Set<TransactionType> types = EnumSet.noneOf(TransactionType.class);
         private OffsetDateTime from;
         private OffsetDateTime to;
@@ -83,11 +109,14 @@ public final class TransactionFilter {
         private Builder() {}
 
         public Builder accountId(Long accountId) {this.accountId = accountId; return this; }
-        /** Empty means "any type". */
+        public Builder userId(Long userId) { this.userId = userId; return this; }
+        public Builder counterpartyAccountId(Long id) { this.counterpartyAccountId = id; return this; }
+
         public Builder types(TransactionType... values) {
             this.types.addAll(Arrays.asList(values));
             return this;
         }
+        
         public Builder from(OffsetDateTime from) {this.from = from; return this; }
         public Builder to(OffsetDateTime to) {this.to = to; return this; }
         public Builder minAmount(BigDecimal minAmount) {this.minAmount = minAmount; return this; }
@@ -114,6 +143,9 @@ public final class TransactionFilter {
             if (initiatedByEmployeeId != null && Boolean.FALSE.equals(employeeInitiated)) {
                 throw new ValidationException(
                         "Cannot filter by a specific employee and customer-initiated at once");
+            }
+            if (counterpartyAccountId != null && counterpartyAccountId.equals(accountId)) {
+                throw new ValidationException("The other account must differ from the selected account");
             }
             return new TransactionFilter(this);
         }

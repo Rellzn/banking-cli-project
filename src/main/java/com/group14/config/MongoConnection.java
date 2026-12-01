@@ -17,7 +17,7 @@ import com.mongodb.client.MongoDatabase;
 
 public final class MongoConnection implements AutoCloseable{
     
-    private static final String DATABASE_NAME = System.getenv("DATABASE_NAME");
+    private static final String DATABASE_NAME = "company_data";
     private static final String URI_ENV_VAR = "MONGODB_URI";
 
     private final MongoClient client;

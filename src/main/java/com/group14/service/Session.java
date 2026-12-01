@@ -42,7 +42,7 @@ public record Session(long personId, String userName, String fullName, Role role
 
     static Session requireEmployee(Session session){
         if (session == null || !session.isEmployee()) {
-            throw new UnauthorizedException("A customer session is required for that action");
+            throw new UnauthorizedException("An employee session is required for that action");
         }
         return session;
     }

@@ -63,6 +63,21 @@ public class JdbcTransactionDao implements TransactionDao{
             params.add(id);
             params.add(id);
         });
+
+        filter.getUserId().ifPresent(id -> {
+            conditions.add("(account_id IN (SELECT account_id FROM user_accounts_join WHERE user_id = ?) "
+                    + "OR related_account_id IN (SELECT account_id FROM user_accounts_join WHERE user_id = ?))");
+            params.add(id);
+            params.add(id);
+        });
+        // The other account must also be involved. ANDed with the scope above, this finds
+        // transactions between the scope and that account.
+        filter.getCounterpartyAccountId().ifPresent(id -> {
+            conditions.add("(account_id = ? OR related_account_id = ?)");
+            params.add(id);
+            params.add(id);
+        });
+
         if (!filter.getTypes().isEmpty()) {
             conditions.add("transaction_type IN (" + placeholders(filter.getTypes().size()) + ")");
             for (TransactionType type : filter.getTypes()) {

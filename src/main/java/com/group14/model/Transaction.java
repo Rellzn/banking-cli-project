@@ -44,7 +44,7 @@ public final class Transaction {
             throw new ValidationException("Transfer must have a related account, and only transfers can have a related account");
         }
 
-        if (relatedAccountId != null && relatedAccountId.equals(accountId)) {
+        if (relatedAccountId.equals(accountId)) {
             //transfer not to self/same account
             throw new ValidationException("Transfer cannot be initiated to the same account");
         }
