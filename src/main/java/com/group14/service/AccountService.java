@@ -15,17 +15,21 @@ import com.group14.model.Account;
 import com.group14.model.Transaction;
 import com.group14.model.enums.AccountStatus;
 import com.group14.model.enums.AccountType;
+import com.group14.model.mongo.logCategory;
+import com.group14.model.mongo.noteCategory;
 
 public class AccountService {
     private static final int MAX_DECIMAL_PLACES = 4;
     private final AccountDao accounts;
     private final TransactionDao transactions;
     private final TransactionRunner tx;
+    private final ActivityService activity;
 
-    public AccountService(AccountDao accounts, TransactionDao transactions, TransactionRunner tx) {
+    public AccountService(AccountDao accounts, TransactionDao transactions, TransactionRunner tx, ActivityService activity) {
         this.accounts = accounts;
         this.transactions = transactions;
         this.tx = tx;
+        this.activity = activity;
     }
 
     public Account openAccount(Session session, AccountType type) {
@@ -106,13 +110,13 @@ public class AccountService {
 
    
 
-    /** Customers own transactions */
+    // Customers own transactions 
     public List<Transaction> getHistory(Session session, long accountId) {
         return getHistory(session, TransactionFilter.forAccount(accountId));
     }
 
 
-    /** Filtered transaction history for a customer. Limited to transactions they participated in */
+    // Filtered transaction history for a customer. Limited to transactions they participated in 
     public List<Transaction> getHistory(Session session, TransactionFilter filter) {
         Session.requireCustomer(session);
         filter.getUserId().ifPresent(id -> {
@@ -132,7 +136,7 @@ public class AccountService {
         return transactions.find(scoped);
     }
 
-    /** Customer transactions involving another account */
+    // Customer transactions involving another account 
     public List<Transaction> getHistoryWithAccount(Session session, long counterpartyAccountId) {
         return getHistory(session,
                 TransactionFilter.builder().counterpartyAccountId(counterpartyAccountId).build());
@@ -145,42 +149,51 @@ public class AccountService {
     }
 
 
-    // =========== EMPLOYEE ACTIONS
+    // Employee actions
 
         public Account freezeAccount(Session session, long accountId, String reason) {
         Session.requireEmployee(session);
-        if (reason == null || reason.isBlank()) {
-            throw new ValidationException("Please give a reason for freezing the account");
-        }
-        //do something with reason
+        String why = requireReason(reason, "freezing");
 
-        return tx.call(() -> {
+        Account frozen = tx.call(() -> {
             Account account = lockAccount(accountId);
             account.freeze();
             saveAccount(account);
             return account;
         });
+
+        // Only reached if the transaction committed, so we never log a freeze that didn't happen.
+        activity.recordAction(session, accountId, logCategory.FROZEN, noteCategory.ACCOUNT_STATUS, why);
+        return frozen;
     }
 
     public Account unfreezeAccount(Session session, long accountId, String reason) {
         Session.requireEmployee(session);
-        //do something with reason
-        return tx.call(() -> {
+        String why = requireReason(reason, "unfreezing");
+        Account unfrozen = tx.call(() -> {
             Account account = lockAccount(accountId);
             account.unfreeze();
             saveAccount(account);
             return account;
         });
+        activity.recordAction(session, accountId, logCategory.UNFROZEN, noteCategory.ACCOUNT_STATUS, why);
+        return unfrozen;
     }
 
     public Account wire(Session session, long fromAccountId, long toAccountId,
-                                          BigDecimal amount, String message) {
+                        BigDecimal amount, String message) {
         Session.requireEmployee(session);
         requireAmount(amount);
         requireDifferent(fromAccountId, toAccountId);
+        if (message != null && !message.isBlank()) {
+            ActivityService.requireNoteText(message); // check length before any money moves
+        }
         Transaction entry = Transaction.wire(fromAccountId, toAccountId, amount, session.personId());
 
-        return tx.call(() -> moveFunds(fromAccountId, toAccountId, amount, entry));
+        Account from = tx.call(() -> moveFunds(fromAccountId, toAccountId, amount, entry));
+
+        activity.recordAction(session, fromAccountId, logCategory.WIRE_TRANSFER, noteCategory.GENERAL, message);
+        return from;
     }
 
     public Account lookupAccount(Session session, long accountId) {
@@ -189,18 +202,18 @@ public class AccountService {
                 .orElseThrow(() -> NotFoundException.of("Account", accountId));
     }
 
-    /** Unrestricted transaction search */
+    // Unrestricted transaction search 
     public List<Transaction> searchHistory(Session session, TransactionFilter filter) {
         Session.requireEmployee(session);
         return transactions.find(filter);
     }
 
-    /** Everything one customer took part in, across all their accounts */
+    // Everything one customer took part in, across all their accounts 
     public List<Transaction> getUserHistory(Session session, long userId) {
         return getUserHistory(session, userId, TransactionFilter.builder().build());
     }
 
-    /** One customer's transactions across all their accounts, narrowed by the filter */
+    // One customer's transactions across all their accounts, narrowed by the filter
     public List<Transaction> getUserHistory(Session session, long userId, TransactionFilter filter) {
         Session.requireEmployee(session);
         return transactions.find(filter.toBuilder().userId(userId).build());
@@ -248,5 +261,12 @@ public class AccountService {
         if (amount.stripTrailingZeros().scale() > MAX_DECIMAL_PLACES) {
             throw new ValidationException("Amounts can have at most " + MAX_DECIMAL_PLACES + " decimal places");
         }
+    }
+
+    private static String requireReason(String reason, String action) {
+        if (reason == null || reason.isBlank()) {
+            throw new ValidationException("Please give a reason for " + action + " the account");
+        }
+        return ActivityService.requireNoteText(reason);
     }
 }
