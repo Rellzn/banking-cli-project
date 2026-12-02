@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.bson.Document;
 
+import com.group14.exception.DataAccessException;
 import com.group14.model.mongo.logCategory;
 import com.group14.model.mongo.noteCategory;
 import com.mongodb.MongoException;
@@ -40,6 +41,7 @@ public class MongoSchemaInitializer {
             createAccountNoteIndexes();
             createActivityLogIndexes();
         } catch (MongoException e) {
+            throw new DataAccessException("MongoDB schema initialization failed", e);
         }
     }
 

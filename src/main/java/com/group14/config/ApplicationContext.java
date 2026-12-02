@@ -37,15 +37,12 @@ public class ApplicationContext implements AutoCloseable {
         new SchemaInitializer(postgres).initialize();
         this.mongo = new MongoConnection(config.get("MONGODB_URI"));
 
-        //new SchemaInitializer(postgres).initialize();
-
         
         try {
             mongo.verifyConnection();
             new MongoSchemaInitializer(mongo.getDatabase(), Duration.ofDays(730)).initialize();
         } catch (RuntimeException e) {
             mongo.close();
-            //postgres.close();
             throw e;
         }
 
@@ -78,7 +75,7 @@ public class ApplicationContext implements AutoCloseable {
         return mongo;
     }
 
-        public AuthService authService() {
+    public AuthService authService() {
         return authService;
     }
 
@@ -94,7 +91,7 @@ public class ApplicationContext implements AutoCloseable {
         return activityService;
     }
 
-        @Override
+    @Override
     public void close() {
         mongo.close();
     }

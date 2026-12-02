@@ -153,7 +153,7 @@ public class AccountService {
 
         public Account freezeAccount(Session session, long accountId, String reason) {
         Session.requireEmployee(session);
-        String why = requireReason(reason, "freezing");
+        String why = ActivityService.requireNoteText(reason);
 
         Account frozen = tx.call(() -> {
             Account account = lockAccount(accountId);
@@ -169,7 +169,7 @@ public class AccountService {
 
     public Account unfreezeAccount(Session session, long accountId, String reason) {
         Session.requireEmployee(session);
-        String why = requireReason(reason, "unfreezing");
+        String why = ActivityService.requireNoteText(reason);
         Account unfrozen = tx.call(() -> {
             Account account = lockAccount(accountId);
             account.unfreeze();
@@ -261,12 +261,5 @@ public class AccountService {
         if (amount.stripTrailingZeros().scale() > MAX_DECIMAL_PLACES) {
             throw new ValidationException("Amounts can have at most " + MAX_DECIMAL_PLACES + " decimal places");
         }
-    }
-
-    private static String requireReason(String reason, String action) {
-        if (reason == null || reason.isBlank()) {
-            throw new ValidationException("Please give a reason for " + action + " the account");
-        }
-        return ActivityService.requireNoteText(reason);
     }
 }
