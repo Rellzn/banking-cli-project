@@ -117,6 +117,13 @@ public class UI {
 
     /** @return false to quit */
     private boolean mainMenu() {
+        System.out.println("""
+             ================================ WELCOME ================================
+            ||                                                                       ||
+            ||                          Revature Banking App                         ||
+            ||                                                                       ||
+             ========================================================================= \n
+            """);
         switch(askMenu("\n[1] Register  [2] Customer login  [3] Employee login  [0] Quit > ", 3)) {
             case 1 -> register();
             case 2 -> customerLogin();
