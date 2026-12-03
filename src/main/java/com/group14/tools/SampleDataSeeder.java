@@ -37,8 +37,7 @@ import com.mongodb.client.MongoDatabase;
  * 5 customers (one account each, with backdated transaction history),
  * 5 employees, a small activity log and a few account notes.
  *
- * Run with (the quotes are required in PowerShell):
- *   mvn compile exec:java "-Dexec.mainClass=com.group14.tools.SampleDataSeeder"
+ * run with the run and debug tool, selecting "Load Sample Data" from the launch config
  *
  * Every sample login uses the password "Password1" (Employee1 / Password1 for the employee side).
  */
