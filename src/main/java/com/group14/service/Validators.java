@@ -7,6 +7,7 @@ import com.group14.exception.ValidationException;
 public final class Validators {
     public static final int MAX_NAME_LENGTH = 60;
     public static final int MIN_PASSWORD_LENGTH = 8;
+    public static final int MAX_PASSWORD_LENGTH = 60;
 
     private Validators() {}
 
@@ -33,8 +34,8 @@ public final class Validators {
         if (isBlank(password)) {
             throw new ValidationException("Password is required");
         }
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new ValidationException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
+        if (password.length() < MIN_PASSWORD_LENGTH || password.length() > MAX_PASSWORD_LENGTH) {
+            throw new ValidationException("Password must be at between "+ MIN_PASSWORD_LENGTH + " and " + MAX_PASSWORD_LENGTH + " characters");
         }
     }
 

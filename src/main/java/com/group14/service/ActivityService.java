@@ -51,6 +51,11 @@ public class ActivityService {
         return notes.findByAccountId(accountId, limit);
     }
 
+    public accountNote getAccountStatusNote(Session session, long accountId) {
+        Session.requireCustomer(session);
+        return notes.findByAccountIdandCategory(accountId, noteCategory.ACCOUNT_STATUS, 1).getFirst();
+    }
+
     public List<activityLogEntry> getMyActivity(Session session, int limit) {
         Session.requireEmployee(session);
         return activityLog.findByEmployeeId(session.personId(), limit);

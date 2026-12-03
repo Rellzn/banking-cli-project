@@ -7,6 +7,15 @@ import com.group14.model.enums.Role;
 
 public record Session(long personId, String userName, String fullName, Role role) {
 
+    public static Session emptySession(){
+        return new Session(
+            0,
+            "",
+            "",
+            Role.NONE
+        );
+    }
+
     public static Session of(User user) {
         return new Session(
             user.getUserId(),
