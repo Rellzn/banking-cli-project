@@ -11,6 +11,7 @@ public class App {
 
             new UI(ctx).run();
             ctx.mongo().close();
+            System.exit(0);
             
         } catch (BankingException e) {
             System.err.println("startup failed: " + e.getMessage());
