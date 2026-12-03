@@ -53,7 +53,9 @@ public class ActivityService {
 
     public accountNote getAccountStatusNote(Session session, long accountId) {
         Session.requireCustomer(session);
-        return notes.findByAccountIdandCategory(accountId, noteCategory.ACCOUNT_STATUS, 1).getFirst();
+        return notes.findByAccountIdandCategory(accountId, noteCategory.ACCOUNT_STATUS, 1).stream()
+                .findFirst()
+                .orElseThrow();
     }
 
     public List<activityLogEntry> getMyActivity(Session session, int limit) {
