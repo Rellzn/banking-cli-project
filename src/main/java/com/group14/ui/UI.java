@@ -48,7 +48,8 @@ public class UI {
     private static final int LOG_FETCH_LIMIT = 500;
     private static final String FLAG_TAG = "SUSPICIOUS"; // a note carrying this tag is a suspicious flag
     private static final String FLAG_PREFIX = "Suspicious activity: ";
-    private static final boolean SHOW_ERROR_CAUSES = true;
+    //set to true for debugging, false for demonstration
+    private static final boolean SHOW_ERROR_CAUSES = false;
 
     private final AccountService accounts;
     private final ActivityService activity;
